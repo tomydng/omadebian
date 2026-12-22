@@ -38,6 +38,20 @@ fi
 # 3) Pin the daemon to the system python3 as well: its desktop-portal
 #    bindings need python3-gi, which the mise-installed python3 lacks.
 mkdir -p "$HOME/.config/systemd/user/superwhisper.service.d"
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+# GNOME disables user extensions while locked. Without this patch the app
+# binds Shift+Escape on lock, then drops it on unlock, reopening the portal
+# dialog. Keep F8/F9 stable after the Shell extension has been discovered.
+/usr/bin/python3 "$project_dir/scripts/patch-superwhisper-portal.py"
+mkdir -p "$HOME/.local/libexec"
+install -m 755 "$project_dir/scripts/superwhisper-wait-for-shell.sh" \
+  "$HOME/.local/libexec/superwhisper-wait-for-shell"
+cat > "$HOME/.config/systemd/user/superwhisper.service.d/wait-for-shell.conf" <<'EOF'
+[Service]
+# GNOME may start the daemon before its Shell extension is ready. Binding
+# Shift+Escape then replacing it with Escape reopens the shortcut dialog.
+ExecStartPre=%h/.local/libexec/superwhisper-wait-for-shell
+EOF
 cat > "$HOME/.config/systemd/user/superwhisper.service.d/override.conf" <<'EOF'
 [Service]
 # System python first: the desktop-portal bindings need python3-gi, which the
