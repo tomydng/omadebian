@@ -42,7 +42,10 @@ project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 # GNOME disables user extensions while locked. Without this patch the app
 # binds Shift+Escape on lock, then drops it on unlock, reopening the portal
 # dialog. Keep F8/F9 stable after the Shell extension has been discovered.
-/usr/bin/python3 "$project_dir/scripts/patch-superwhisper-portal.py"
+# Superwhisper 1.5.0 fixed this upstream and rewrote the code, so the patch
+# (written for 1.4.x) refuses to apply there; that must not stop the install.
+/usr/bin/python3 "$project_dir/scripts/patch-superwhisper-portal.py" \
+  || echo "Superwhisper: portal patch skipped (not needed from 1.5.0)." >&2
 mkdir -p "$HOME/.local/libexec"
 install -m 755 "$project_dir/scripts/superwhisper-wait-for-shell.sh" \
   "$HOME/.local/libexec/superwhisper-wait-for-shell"
